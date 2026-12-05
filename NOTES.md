@@ -1,7 +1,7 @@
-I need a local Flask + PostgreSQL JSON API for a beginner project.
+I need a local Flask + PostgreSQL JSON API with a React UI and Amazon Polly voice for a beginner project.
 
 Constraints:
-- Python, Flask, PostgreSQL only
+- Python, Flask, PostgreSQL, React, and Polly per plan.
 - Runnable locally
 - Simple CRUD JSON API
 - Include a README with setup steps
@@ -17,28 +17,46 @@ Draft a short plan with:
 
 Keep it under one page.
 
-## Day 4 AM plan
-
-Read 
-Completed with input: {
-  "path": "/home/miket/codeplatoon/labs/flask/project/NOTES.md"
-}
-
 ## Game App Plan
 
-1. **Product idea:** A local game catalog API for creating and managing games in JSON format.
+> The official plan is `../docs/PLAN.md`. This is the short version.
+
+1. **Product idea:** A local game catalog for creating and managing games, served as JSON by Flask, used through a React UI, and read aloud by Polly.
 
 2. **Must-have MVP features:**
    - Create a game
-   - Update the game
+   - List all games
+   - Retrieve a game
+   - Update a game
+   - Delete a game
+   - Hear a game read aloud (Polly, added for Week 3)
 
 3. **Non-goals:**
    - Authentication or user accounts
-   - A graphical frontend
-   - Production hosting or deployment
+   - Production hosting or deployment (Docker, EC2, Launch Templates, ASG/ALB are Week 4)
+   - Browser-side AWS credentials (Polly goes through Flask only)
+   - ~~A graphical frontend~~ (dropped on purpose for Week 3: React is now in scope)
 
 4. **Main routes:**
-   - `GET /games/<id>` — retrieve the game
-   - `PUT /games/<id>` — update the game
+   - `GET /games` — list games
+   - `GET /games/<id>` — retrieve a game
+   - `POST /games` — create a game
+   - `PUT /games/<id>` — update a game
+   - `DELETE /games/<id>` — delete a game
+   - `GET /health` — API and database status
+   - `GET /games/<id>/speech?voice=<VoiceId>` — MP3 via Polly (planned, Day 3)
 
-5. **Risk:** PostgreSQL credentials or connection settings could prevent every CRUD operation.
+5. **Risks:**
+   - PostgreSQL credentials or connection settings could prevent every CRUD operation.
+   - Missing or expired AWS credentials would break every Listen click.
+   - A misconfigured CORS setup would make the UI look broken while curl still works.
+
+## Plan vs code drift (Day 4 AM, Part 1)
+
+- Not built yet: CORS, the `/games/<id>/speech` route, and the `frontend/` React app. The README marks these as planned.
+- Fixed: the README project path now points to `lab01-project/project_app`.
+- Fixed: the README and these notes now match `../docs/PLAN.md`.
+
+## Day 4 AM refactor list
+
+<!-- Paste the approved proposals here. Cross out deploy work and new features. -->
