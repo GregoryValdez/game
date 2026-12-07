@@ -44,7 +44,7 @@ Keep it under one page.
    - `PUT /games/<id>` — update a game
    - `DELETE /games/<id>` — delete a game
    - `GET /health` — API and database status
-   - `GET /games/<id>/speech?voice=<VoiceId>` — MP3 via Polly (planned, Day 3)
+   - `GET /games/<id>/speech?voice=<VoiceId>` — MP3 via Polly
 
 5. **Risks:**
    - PostgreSQL credentials or connection settings could prevent every CRUD operation.
@@ -53,7 +53,7 @@ Keep it under one page.
 
 ## Plan vs code drift (Day 4 AM, Part 1)
 
-- Not built yet: CORS, the `/games/<id>/speech` route, and the `frontend/` React app. The README marks these as planned.
+- Built: CORS (Vite origin only), the `/games/<id>/speech` Polly route, and the `frontend/` React app. Verified with tests, curl and a real Polly call.
 - Fixed: the README project path now points to `lab01-project/project_app`.
 - Fixed: the README and these notes now match `../docs/PLAN.md`.
 

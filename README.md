@@ -10,12 +10,9 @@ plan is in [`../docs/PLAN.md`](../docs/PLAN.md).
 | Part | State |
 | --- | --- |
 | Flask CRUD API + PostgreSQL | Built |
-| CORS for the Vite origin | Planned (Day 3 Phase 1) |
-| `GET /games/<id>/speech` (Polly proxy) | Planned (Day 3 Phase 1) |
-| React UI in `frontend/` | Planned (Day 3 Phases 2–3) |
-
-Sections marked **(planned)** describe the target from PLAN.md and do not
-work yet.
+| CORS for the Vite origin | Built |
+| `GET /games/<id>/speech` (Polly proxy) | Built |
+| React UI in `frontend/` | Built |
 
 ## Architecture
 
@@ -35,17 +32,17 @@ profile, so no AWS keys go in the repo or the frontend.
 
 - Python 3 and `pip`
 - PostgreSQL
-- Node.js and `npm` (for the React UI, planned)
-- AWS CLI configured with a profile that allows `polly:SynthesizeSpeech` (planned)
+- Node.js and `npm` (for the React UI)
+- AWS CLI configured with a profile that allows `polly:SynthesizeSpeech`
 
 ## Configuration
 
 | Variable | Used by | Default | Committed? |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | Flask | `postgresql+psycopg:///game_catalog` | No |
-| `FRONTEND_ORIGIN` | Flask CORS (planned) | `http://localhost:5173` | No |
-| `AWS_PROFILE` / `AWS_REGION` | boto3 Polly (planned) | CLI default profile / `us-east-1` | No (lives in `~/.aws`) |
-| `VITE_API_BASE_URL` | React (planned) | `http://localhost:8000` | No (`frontend/.env`) |
+| `FRONTEND_ORIGIN` | Flask CORS | `http://localhost:5173` | No |
+| `AWS_PROFILE` / `AWS_REGION` | boto3 Polly | CLI default profile / `us-east-1` | No (lives in `~/.aws`) |
+| `VITE_API_BASE_URL` | React | `http://localhost:8000` | No (`frontend/.env`) |
 
 Never put AWS keys in any `VITE_` variable. Vite bundles those values into
 the browser.
@@ -99,18 +96,36 @@ the browser.
 
 The API is available at `http://127.0.0.1:8000`.
 
-## Frontend setup (React UI, planned)
+## Frontend setup (React UI)
 
-In a second terminal:
+Keep Flask running. In a second terminal:
 
 ```bash
 cd frontend
 npm install
-echo "VITE_API_BASE_URL=http://localhost:8000" > .env
+cp .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:5173`. Restart `npm run dev` after any change to `.env`.
+Open `http://localhost:5173`. The Vite port is pinned to 5173 so it matches
+`FRONTEND_ORIGIN`. Restart `npm run dev` after any change to `.env`.
+
+In the UI you can add, edit and delete games, pick a voice, and click
+**Listen** to hear a game read aloud. A badge in the header shows whether the
+API and database are reachable.
+
+Frontend layout:
+
+```text
+frontend/src/
+  services/api.js            # fetch wrappers for every Flask route
+  components/GameList.jsx    # game cards with Listen / Edit / Delete
+  components/GameForm.jsx    # add and edit form
+  components/ListenButton.jsx# fetches the MP3 from Flask and plays it
+  App.jsx                    # layout and state
+```
+
+Lint and build: `npm run lint` and `npm run build`.
 
 ## Routes
 
@@ -122,13 +137,13 @@ Open `http://localhost:5173`. Restart `npm run dev` after any change to `.env`.
 | `PUT` | `/games/<id>` | Update a game | Built |
 | `DELETE` | `/games/<id>` | Delete a game | Built |
 | `GET` | `/health` | Check API and database connectivity | Built |
-| `GET` | `/games/<id>/speech?voice=<VoiceId>` | MP3 of the game read aloud (`audio/mpeg`) | Planned |
+| `GET` | `/games/<id>/speech?voice=<VoiceId>` | MP3 of the game read aloud (`audio/mpeg`) | Built |
 
 JSON writes accept `title` (required when creating), `genre`, and `platform`.
 Unknown fields and invalid values are rejected. Request bodies are limited to
 16 KB. Errors return JSON as `{"error": "..."}`.
 
-Speech route rules (planned):
+Speech route rules:
 
 - Voices are limited to `Joanna` (default), `Matthew`, and `Amy`, all using the neural engine.
 - The spoken text is built from the stored game. The request cannot supply text.
@@ -164,7 +179,7 @@ Delete a game:
 curl -X DELETE http://127.0.0.1:8000/games/1
 ```
 
-Check CORS (planned). The first request should include
+Check CORS. The first request should include
 `Access-Control-Allow-Origin: http://localhost:5173`. The second should not:
 
 ```bash
@@ -172,7 +187,7 @@ curl -i -H "Origin: http://localhost:5173" http://127.0.0.1:8000/games
 curl -i -H "Origin: http://evil.example" http://127.0.0.1:8000/games
 ```
 
-Save a game's audio (planned):
+Save a game's audio (calls Polly, so it needs valid AWS credentials):
 
 ```bash
 curl -s -o game1.mp3 -w "%{http_code} %{content_type}\n" \
@@ -185,11 +200,11 @@ curl -s -o game1.mp3 -w "%{http_code} %{content_type}\n" \
 python -m unittest
 ```
 
-Tests use in-memory SQLite. Planned Polly tests will mock boto3, so the test
-suite never calls AWS.
+Tests use in-memory SQLite and mock Polly, so the test suite never needs
+PostgreSQL or AWS.
 
 ## Troubleshooting
 
 - **Every route returns 503:** check that PostgreSQL is running and that `DATABASE_URL` is correct. `GET /health` reports the database status.
-- **Listen fails with 502 (planned):** run `aws sts get-caller-identity` to confirm your AWS credentials are valid.
-- **Browser shows a CORS error (planned):** make sure the UI runs on `http://localhost:5173`, or set `FRONTEND_ORIGIN`. Do not use `*`.
+- **Listen fails with 502:** run `aws sts get-caller-identity` to confirm your AWS credentials are valid.
+- **Browser shows a CORS error:** make sure the UI runs on `http://localhost:5173`, or set `FRONTEND_ORIGIN`. Do not use `*`.
