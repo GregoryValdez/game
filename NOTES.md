@@ -19,7 +19,7 @@ Keep it under one page.
 
 ## Game App Plan
 
-> The official plan is `../docs/PLAN.md`. This is the short version.
+> The official plan is `docs/PLAN.md`. This is the short version.
 
 1. **Product idea:** A local game catalog for creating and managing games, served as JSON by Flask, used through a React UI, and read aloud by Polly.
 
@@ -55,7 +55,7 @@ Keep it under one page.
 
 - Built: CORS (Vite origin only), the `/games/<id>/speech` Polly route, and the `frontend/` React app. Verified with tests, curl and a real Polly call.
 - Fixed: the README project path now points to `lab01-project/project_app`.
-- Fixed: the README and these notes now match `../docs/PLAN.md`.
+- Fixed: the README and these notes now match `docs/PLAN.md`.
 
 ## Day 4 AM refactor list
 

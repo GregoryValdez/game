@@ -3,7 +3,7 @@
 A beginner-friendly local game catalog. A Flask JSON API stores games in
 PostgreSQL. A React (Vite) UI lets you browse and edit them, and Amazon Polly
 reads a game aloud through a Flask route. Everything runs locally. The full
-plan is in [`../docs/PLAN.md`](../docs/PLAN.md).
+plan is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Status
 
