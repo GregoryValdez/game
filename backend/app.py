@@ -79,6 +79,12 @@ def create_app(config=None):
     )
     if config:
         app.config.update(config)
+    origin = app.config["FRONTEND_ORIGIN"]
+    if not origin.strip() or "*" in origin:
+        raise ValueError(
+            "FRONTEND_ORIGIN must be one specific origin such as "
+            f"http://localhost:5173, not {origin!r}"
+        )
     db.init_app(app)
     CORS(app, origins=[app.config["FRONTEND_ORIGIN"]])
 

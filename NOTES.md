@@ -60,3 +60,22 @@ Keep it under one page.
 ## Day 4 AM refactor list
 
 <!-- Paste the approved proposals here. Cross out deploy work and new features. -->
+
+1. **Fix the README's run and test commands** — Approved, Done.
+   - Files: `README.md`
+   - Problem (operator-visible): from `project_app/`, `flask --app app run` failed with `Could not import 'app'`, and `python -m unittest` printed `NO TESTS RAN`, which can be mistaken for a pass.
+   - Change: the setup steps and the "Run tests" section now `cd backend` first. The frontend step now says to start from `project_app/`.
+   - Verified: following the README, `flask --app app routes` lists all 8 routes, and `python -m unittest` reports `Ran 10 tests ... OK`.
+
+2. **Pin dependency versions in `requirements.txt`** — Approved, Done.
+   - Files: `requirements.txt`
+   - Problem (operator-visible, preventive): unpinned packages meant every fresh install, on a classmate's machine or the Week 4 server, could get newer, untested versions than the local `.venv`.
+   - Change: pinned the versions already tested locally: `Flask==3.1.3`, `Flask-SQLAlchemy==3.1.1`, `psycopg[binary]==3.3.9`, `flask-cors==6.0.5`, `boto3==1.44.19`. Upgrades are now deliberate: bump a pin, reinstall, rerun the tests.
+   - Verified: in a brand-new venv, `pip install -r requirements.txt` installed exactly those versions, and `python -m unittest` in `backend/` reported `Ran 10 tests ... OK`.
+
+3. **Refuse a wildcard or empty `FRONTEND_ORIGIN` at startup** — Approved, Done.
+   - Files: `backend/app.py`, `backend/test_app.py`
+   - Problem (operator-visible, preventive): `FRONTEND_ORIGIN='*'` would silently let any website read, edit and delete games through the visitor's browser. Nothing would look broken.
+   - Change: `create_app` raises `ValueError` if the origin is empty or contains `*`. The silent misconfiguration becomes a loud startup error.
+   - Not covered: a malicious page can still trigger plain `GET /games/<id>/speech` requests (Polly cost) without CORS. Stopping that needs auth or rate limiting, which is out of scope.
+   - Verified: `FRONTEND_ORIGIN='*' flask --app app routes` exits with the error. The default origin starts normally. `python -m unittest` reports `Ran 11 tests ... OK` (new test: `test_rejects_wildcard_or_empty_frontend_origin`).

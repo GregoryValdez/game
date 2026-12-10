@@ -82,13 +82,15 @@ the browser.
    export DATABASE_URL='postgresql+psycopg://USER:PASSWORD@localhost:5432/game_catalog'
    ```
 
-5. Create the database table:
+5. Move into the backend directory and create the database table. The Flask
+   commands must run from `backend/`, where `app.py` lives:
 
    ```bash
+   cd backend
    flask --app app init-db
    ```
 
-6. Start the API:
+6. Start the API (still in `backend/`):
 
    ```bash
    flask --app app run --port 8000
@@ -98,7 +100,8 @@ The API is available at `http://127.0.0.1:8000`.
 
 ## Frontend setup (React UI)
 
-Keep Flask running. In a second terminal:
+Keep Flask running. In a second terminal, from the project directory
+(`project_app/`, not `backend/`):
 
 ```bash
 cd frontend
@@ -196,11 +199,15 @@ curl -s -o game1.mp3 -w "%{http_code} %{content_type}\n" \
 
 ## Run tests
 
+With the virtual environment active, from the project directory:
+
 ```bash
+cd backend
 python -m unittest
 ```
 
-Tests use in-memory SQLite and mock Polly, so the test suite never needs
+Expect `Ran 10 tests ... OK`. If you see `NO TESTS RAN`, you are not in
+`backend/`. Tests use in-memory SQLite and mock Polly, so the test suite never needs
 PostgreSQL or AWS.
 
 ## Troubleshooting

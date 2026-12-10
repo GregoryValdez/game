@@ -162,6 +162,17 @@ class SpeechAndCorsTests(unittest.TestCase):
         )
         self.assertIsNone(blocked.headers.get("Access-Control-Allow-Origin"))
 
+    def test_rejects_wildcard_or_empty_frontend_origin(self):
+        for origin in ("*", "", "   ", "http://*.example.com"):
+            with self.subTest(origin=origin):
+                with self.assertRaises(ValueError):
+                    create_app(
+                        {
+                            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+                            "FRONTEND_ORIGIN": origin,
+                        }
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
