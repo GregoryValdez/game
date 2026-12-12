@@ -1,0 +1,51 @@
+# Runs the whole stack locally:  docker compose up --build
+#   frontend  -> http://localhost:8080
+#   backend   -> http://localhost:8000  (try /health)
+#   db        -> Postgres, only reachable by the backend
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: game_catalog
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres # local development only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d game_catalog"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      # "db" is the service name above; Compose makes it resolvable as a hostname
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/game_catalog
+      # Must match the address you open the frontend at, or CORS blocks requests
+      FRONTEND_ORIGIN: http://localhost:8080
+      AWS_REGION: us-west-2
+    volumes:
+      # Lets the Listen (Polly) button use your local AWS credentials, read-only
+      - ${HOME}/.aws:/home/app/.aws:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked in at build time: the address the *browser* uses to reach the API
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
