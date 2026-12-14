@@ -1,0 +1,10 @@
+# Keeps the backend build context small; frontend has its own .dockerignore
+.venv
+.git
+.gitignore
+.env
+**/__pycache__
+*.py[cod]
+frontend
+docs
+*.md
