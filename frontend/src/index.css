@@ -1,16 +1,22 @@
 :root {
+  --bg: #0b0620;
+  --bg-2: #160b3a;
+  --panel: rgba(22, 14, 56, 0.82);
+  --border: rgba(160, 120, 255, 0.35);
+  --text: #ece6ff;
+  --muted: #a99cd6;
+  --pink: #ff3ea5;
+  --cyan: #2de2ff;
+  --yellow: #ffe94a;
+  --green: #4dff9a;
+  --red: #ff4d6d;
+  --pixel: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
-  color: #1f2328;
-  background: #f6f8fa;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #e6edf3;
-    background: #0d1117;
-  }
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
 }
 
 * {
@@ -19,4 +25,41 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255, 62, 165, 0.35), transparent 55%),
+    radial-gradient(ellipse at 100% 30%, rgba(45, 226, 255, 0.15), transparent 45%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  background-attachment: fixed;
+}
+
+/* Synthwave grid floor */
+body::before {
+  content: '';
+  position: fixed;
+  left: -50%;
+  right: -50%;
+  bottom: -10vh;
+  height: 55vh;
+  background-image:
+    linear-gradient(rgba(255, 62, 165, 0.35) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 62, 165, 0.35) 2px, transparent 2px);
+  background-size: 60px 60px;
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, black 10%, transparent 90%);
+  animation: grid-scroll 3s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes grid-scroll {
+  to { background-position: 0 60px, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

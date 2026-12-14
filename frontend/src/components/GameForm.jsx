@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { genreIcon, titleHue } from '../gameStyle'
 
 const EMPTY = { title: '', genre: '', platform: '' }
 
@@ -41,9 +42,17 @@ export default function GameForm({ game, onSubmit, onCancel }) {
     }
   }
 
+  const previewTitle = values.title.trim() || '???'
+
   return (
-    <form className="card game-form" onSubmit={handleSubmit}>
-      <h2>{isEdit ? `Edit "${game.title}"` : 'Add a game'}</h2>
+    <form className={`panel game-form ${isEdit ? 'editing' : ''}`} onSubmit={handleSubmit}>
+      <h2 className="panel-title">{isEdit ? '✏️ Edit game' : '➕ New game'}</h2>
+
+      {/* Live preview of the cartridge being built */}
+      <div className="preview" style={{ '--hue': titleHue(previewTitle) }} aria-hidden="true">
+        <span className="cover-icon">{genreIcon(values.genre)}</span>
+        <span className="preview-title">{previewTitle}</span>
+      </div>
 
       <label>
         Title
@@ -52,6 +61,7 @@ export default function GameForm({ game, onSubmit, onCancel }) {
           value={values.title}
           onChange={handleChange}
           maxLength={120}
+          placeholder="e.g. Hollow Knight"
           required
         />
       </label>
@@ -62,6 +72,7 @@ export default function GameForm({ game, onSubmit, onCancel }) {
           value={values.genre}
           onChange={handleChange}
           maxLength={80}
+          placeholder="e.g. Platformer"
         />
       </label>
       <label>
@@ -71,17 +82,18 @@ export default function GameForm({ game, onSubmit, onCancel }) {
           value={values.platform}
           onChange={handleChange}
           maxLength={80}
+          placeholder="e.g. PC"
         />
       </label>
 
       {error && <p className="error">{error}</p>}
 
-      <div className="actions">
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add game'}
+      <div className="form-actions">
+        <button type="submit" className="btn btn-start" disabled={saving}>
+          {saving ? 'Saving…' : isEdit ? 'Save' : 'Press start'}
         </button>
         {isEdit && (
-          <button type="button" className="secondary" onClick={onCancel}>
+          <button type="button" className="btn" onClick={onCancel}>
             Cancel
           </button>
         )}

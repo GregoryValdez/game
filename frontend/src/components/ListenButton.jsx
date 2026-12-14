@@ -37,18 +37,23 @@ export default function ListenButton({ gameId, voice }) {
     }
   }
 
-  const label =
-    status === 'loading' ? 'Loading…' : status === 'playing' ? '■ Stop' : '▶ Listen'
-
   return (
     <span className="listen">
       <button
         type="button"
-        className="secondary"
+        className={`btn btn-listen ${status}`}
         onClick={handleClick}
         disabled={status === 'loading'}
+        aria-label={status === 'playing' ? 'Stop audio' : 'Listen to this game'}
       >
-        {label}
+        {status === 'loading' && <span className="spinner" aria-hidden="true" />}
+        {status === 'playing' && (
+          <span className="eq" aria-hidden="true">
+            <i /><i /><i /><i />
+          </span>
+        )}
+        {status === 'idle' && '▶'}
+        <span>{status === 'loading' ? 'Loading' : status === 'playing' ? 'Stop' : 'Listen'}</span>
       </button>
       <audio ref={audioRef} onEnded={() => setStatus('idle')} hidden />
       {error && <span className="error inline">{error}</span>}
